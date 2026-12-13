@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Darren Buckley — Portfolio</title>
+  <meta name="robots" content="noindex, nofollow, noimageindex">
+  <meta name="description" content="Explore Darren Buckley's creative work, starting with Skimmies, an arcade stone-skimming adventure.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23081527'/%3E%3Cpath d='M6 8h10v4h4v8h-4v4H6zm4 4v8h4v-8z' fill='%237ef4c5'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css"><script src="app.js" defer></script>
+</head>
+<body>
+<div class="page">
+  <header class="header">
+    <a href="#" class="brand" aria-label="Darren Buckley portfolio home"><svg class="controller" viewBox="0 0 64 44" aria-hidden="true" focusable="false"><path d="M18 8h28c6 0 9 4 11 11l3 12c1 5-5 8-8 4l-8-8H20l-8 8c-3 4-9 1-8-4l3-12C9 12 12 8 18 8Z" fill="#14263c" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M15 18h10m-5-5v10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="46" cy="15" r="3" fill="var(--coral)"/><circle cx="51" cy="22" r="3" fill="var(--mint)"/><path d="M29 22h3m4 0h3" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"/></svg> MY PORTFOLIO</a>
+    <nav aria-label="Main navigation"><a class="active" href="#work">WORK</a><button data-dialog="about">ABOUT</button><button data-dialog="contact">CONTACT</button></nav>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="name">
+      <div><h1 id="name">DARREN BUCKLEY</h1><p>From playing on the Commodore 64 to creating games of my own.</p><a class="button coral" href="#work">EXPLORE MY WORK <span aria-hidden="true">›</span></a></div>
+    </section>
+    <section id="work" class="work" aria-label="Project selection"><div class="category-menu" role="group" aria-label="Project category"><button data-category="featured" aria-pressed="true">FEATURED</button><button data-category="collaborations" aria-pressed="false">COLLABORATIONS</button><button data-category="jams" aria-pressed="false">GAME JAMS</button><button data-category="prototypes" aria-pressed="false">PROTOTYPES</button></div>
+      <div class="library"><div class="section-label"><h2>SELECT A PROJECT</h2><span id="counter">01 / 06</span></div>
+        <div class="cartridges" aria-label="Choose a project">
+          <button class="cartridge selected" data-slot="0" aria-pressed="true"><span class="label"><img src="assets/title_screen.png" alt="Skimmies title artwork"><strong>SKIMMIES</strong></span><span class="notch" aria-hidden="true">▾</span></button>
+          <button class="cartridge clay" data-slot="1" aria-pressed="false"><span class="label"><img src="assets/shifting-sands.jpg" alt="Shifting Sands official artwork"><strong>SHIFTING SANDS</strong></span><span class="notch" aria-hidden="true">▾</span></button>
+          <button class="cartridge purple" data-slot="2" aria-pressed="false"><span class="label"><img src="assets/kuroro-wilds.png" alt="Kuroro Wilds artwork"><strong>KURORO WILDS</strong></span><span class="notch" aria-hidden="true">▾</span></button>
+          <button class="cartridge red" data-slot="3" aria-pressed="false"><span class="label empty"><span class="slot-number">04</span><strong>NEXT ADVENTURE</strong><small>TO BE ADDED</small></span><span class="notch" aria-hidden="true">▾</span></button>
+          <button class="cartridge" data-slot="4" aria-pressed="false"><span class="label empty"><span class="slot-number">05</span><strong>NEXT ADVENTURE</strong><small>TO BE ADDED</small></span><span class="notch" aria-hidden="true">▾</span></button>
+          <button class="cartridge purple" data-slot="5" aria-pressed="false"><span class="label empty"><span class="slot-number">06</span><strong>NEXT ADVENTURE</strong><small>TO BE ADDED</small></span><span class="notch" aria-hidden="true">▾</span></button>
+        </div>
+      </div>
+      <article class="preview" aria-label="Selected project">
+        <div class="screen"><img id="project-art" src="assets/title_screen.png" alt="Skimmies: a stone skipping through a colourful river"><div id="empty-preview" hidden><span>CONTINUE?</span><p>Another adventure belongs here.</p><button class="button mint" id="back-skimmies">BACK TO SKIMMIES</button></div></div>
+        <div class="project-info" aria-live="polite"><div class="title-row"><h2 id="project-title">SKIMMIES</h2><span class="badge" id="badge">FEATURED WORK</span></div><p id="project-description">An arcade adventure about stone-skimming, river hazards and the perfect run.</p><p id="project-credit" hidden></p></div>
+        <div class="project-bottom"><div class="project-links" id="project-links"><button class="button coral" data-dialog="screenshots" aria-haspopup="dialog" hidden>VIEW SCREENSHOTS</button><button class="button coral" data-dialog="trailer" aria-haspopup="dialog">WATCH TRAILER <span aria-hidden="true">▶</span></button><button class="button purple-button" data-dialog="trailer" data-video="gameplay" aria-haspopup="dialog" hidden>WATCH GAMEPLAY ▶</button><a class="button outline" href="https://store.steampowered.com/app/4944280/Skimmies/" target="_blank" rel="noopener noreferrer">WISHLIST ON STEAM <span aria-hidden="true">↗</span></a></div><div class="arrows"><button id="previous" aria-label="Previous project">‹</button><button id="next" aria-label="Next project">›</button></div></div>
+      </article>
+    </section>
+    <section class="about-strip" aria-label="About and contact"><div class="about-actions"><button class="button purple-button" data-dialog="about">MY STORY <span aria-hidden="true">→</span></button><button class="button mint" data-dialog="contact">LIKE MY WORK? LET’S TALK <span aria-hidden="true">→</span></button></div></section>
+  </main>
+  <footer class="copyright">&copy; 2026 Darren Buckley. All rights reserved.</footer>
+</div>
+<dialog id="about"><button class="close" aria-label="Close about dialog">×</button>
+  <div class="about-profile"><img class="about-portrait" src="assets/darren-cartoon-avatar.png" alt="Cartoon portrait of Darren Buckley" width="128" height="128"><div><span class="eyebrow">PLAYER PROFILE</span><h2>ABOUT ME</h2></div></div>
+  <p>Hi, I'm Darren, a game developer from the UK with a lifelong love of games.</p>
+  <p>My story started in the late 1980s, playing on my brother's Commodore 64 before getting my first computer: an Atari 800XL. Good times! Even then, I wasn't just thinking about how to beat a game. I was imagining new abilities, different weapons and all the things I'd add if I could make one myself.</p>
+  <p>My love of fighting games gave me my first way into development through MUGEN, an engine that let me create my own characters. I spent several years creating characters and sharing what I'd learned through YouTube tutorials, some of which gained traction.</p>
+  <p>Eventually, I wanted to go beyond what MUGEN allowed. I wanted to build my own fighting game from the ground up and experiment with other genres, so I moved to GameMaker Studio and haven't looked back.</p>
+  <p>More recently, I've been exploring Godot and Unity to broaden my skills and learn new approaches to making games. I'm still driven by the same question that got me started: &ldquo;Wouldn't it be cool if you could do this?&rdquo;</p>
+  <a class="button mint" href="#work" data-close>EXPLORE MY WORK</a>
+</dialog>
+<dialog id="contact"><button class="close" aria-label="Close contact dialog">×</button><span class="eyebrow">LET'S CONNECT</span><h2>GET IN TOUCH</h2><a class="button mint" href="mailto:dbuckley83@hotmail.co.uk">dbuckley83@hotmail.co.uk</a></dialog>
+<dialog id="trailer" aria-labelledby="trailer-title">
+  <button class="close" aria-label="Close trailer">×</button>
+  <h2 id="trailer-title">SKIMMIES — TRAILER</h2>
+  <div class="trailer-player"><iframe id="trailer-frame" title="Skimmies official trailer" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+  <p class="trailer-fallback"><a href="https://www.youtube.com/watch?v=0HKoFOYQTjA" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a></p>
+</dialog>
+<dialog id="screenshots" aria-labelledby="screenshots-title">
+  <button class="close" aria-label="Close screenshots">×</button>
+  <h2 id="screenshots-title">PROJECT SCREENSHOTS</h2>
+  <figure class="screenshot-stage">
+    <img id="screenshot-image" alt="">
+    <figcaption id="screenshot-caption" aria-live="polite"></figcaption>
+  </figure>
+  <div class="screenshot-navigation">
+    <button class="button outline" id="screenshot-previous" aria-label="Previous screenshot">‹ PREVIOUS</button>
+    <span id="screenshot-count" aria-live="polite"></span>
+    <button class="button outline" id="screenshot-next" aria-label="Next screenshot">NEXT ›</button>
+  </div>
+  <div id="screenshot-thumbnails" aria-label="Choose a screenshot"></div>
+</dialog>
+</body></html>
