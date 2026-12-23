@@ -1,4 +1,75 @@
 const cartridges = [...document.querySelectorAll('[data-slot]')];
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+const mobilePreference = matchMedia('(max-width: 800px)');
+const optimize = (path, thumb = false) => path.replace(/^assets\//, 'assets/optimized/').replace(/\.(png|jpg)$/i, thumb ? '-thumb.webp' : '.webp');
+let imageTicket = 0;
+const screen = document.querySelector('.screen');
+const preview = document.querySelector('.preview');
+const screenState = document.querySelector('.screen-state');
+function animateClass(element, name) {
+  if (motionPreference.matches) return;
+  element.classList.remove(name);
+  // Force a layout boundary for repeatable CSS animation on rapid selections.
+  void element.offsetWidth;
+  element.classList.add(name);
+}
+function setArtwork(project) {
+  const artwork = document.querySelector('#project-art');
+  const token = ++imageTicket;
+  if (!project) {
+    screen.classList.remove('is-loading');
+    screen.removeAttribute('aria-busy');
+    screenState.textContent = 'READY';
+    return;
+  }
+  const src = optimize(project.image);
+  artwork.alt = project.alt;
+  if (artwork.src === new URL(src, document.baseURI).href && artwork.complete && artwork.naturalWidth) {
+    screen.classList.remove('is-loading');
+    screen.removeAttribute('aria-busy');
+    screenState.textContent = 'READY';
+    animateClass(screen, 'art-enter');
+    return;
+  }
+  screen.setAttribute('aria-busy', 'true');
+  screen.classList.add('is-loading');
+  screenState.textContent = 'LOADING';
+  const incoming = new Image();
+  incoming.decoding = 'async';
+  const finish = () => {
+    if (token !== imageTicket) return;
+    artwork.src = incoming.src;
+    artwork.width = incoming.naturalWidth || 1280;
+    artwork.height = incoming.naturalHeight || 720;
+    screen.classList.remove('is-loading');
+    screen.removeAttribute('aria-busy');
+    screenState.textContent = 'READY';
+    animateClass(screen, 'art-enter');
+  };
+  incoming.onload = () => {
+    if (incoming.decode) incoming.decode().catch(() => {}).then(finish);
+    else finish();
+  };
+  let triedOriginal = false;
+  incoming.onerror = () => {
+    if (token !== imageTicket) return;
+    if (!triedOriginal) { triedOriginal = true; incoming.src = project.image; return; }
+    screen.classList.remove('is-loading');
+    screen.removeAttribute('aria-busy');
+    screenState.textContent = 'IMAGE UNAVAILABLE';
+    artwork.alt = project.alt + ' (image unavailable)';
+    artwork.src = project.image;
+  };
+  incoming.src = src;
+}
+function showSelectedOnPhone() {
+  if (!mobilePreference.matches) return;
+  const rect=preview.getBoundingClientRect();
+  if (rect.top > innerHeight * .6 || rect.bottom < 0) {
+    preview.scrollIntoView({behavior:motionPreference.matches ? 'auto' : 'smooth',block:'start'});
+  }
+}
+
 const featuredProjects = [
   { title: 'SKIMMIES', image: 'assets/title_screen.png', alt: 'Skimmies: a stone skipping through a colourful river', badge: 'FEATURED WORK', description: 'An arcade adventure about stone-skimming, river hazards and the perfect run.', credit: '', steam: 'https://store.steampowered.com/app/4944280/Skimmies/', trailer: '0HKoFOYQTjA' },
   { title: 'SHIFTING SANDS', image: 'assets/shifting-sands.jpg', alt: 'Shifting Sands official artwork', badge: 'CLIENT WORK', description: 'A sci-fi desert adventure: scavenge wrecks, gather salvage and get home before the storm.', credit: 'Hired by Silent Sun Games to work on Shifting Sands.', steam: 'https://store.steampowered.com/app/3986410/Shifting_Sands/', trailer: 'Ct-8ipD8A98' },
@@ -43,11 +114,17 @@ function setCategory(category) {
     const label = button.querySelector('.label');
     label.classList.remove('empty');
     const image = document.createElement('img');
-    image.src = project.image;
-    image.alt = project.alt;
+    image.src = optimize(project.image, true);
+    image.alt = '';
+    button.setAttribute('aria-label', project.title);
+    image.loading = index < 3 ? 'eager' : 'lazy';
+    image.decoding = 'async';
+    image.addEventListener('error', () => { if (!image.src.endsWith(project.image)) image.src = project.image; }, {once:true});
     const title = document.createElement('strong');
     title.textContent = project.title;
     label.replaceChildren(image, title);
+    button.style.setProperty('--slot-delay', Math.min(index * 50, 250) + 'ms');
+    animateClass(button, 'slot-enter');
   });
   selectProject(0);
 }
@@ -71,8 +148,8 @@ function selectProject(index, focus = false) {
   document.querySelector('#project-credit').hidden = !project?.credit;
   document.querySelector('[data-dialog="screenshots"]').hidden = !project?.screenshots?.length;
   if (project) {
-    artwork.src = project.image;
-    artwork.alt = project.alt;
+    setArtwork(project);
+    animateClass(preview, 'project-enter');
     const projectLink = document.querySelector('#project-links .outline');
     projectLink.hidden = !(project.website || project.steam);
     if (project.website || project.steam) projectLink.href = project.website || project.steam;
@@ -90,9 +167,10 @@ function selectProject(index, focus = false) {
   if (focus) cartridges[selected].focus();
 }
 cartridges.forEach((button, i) => {
-  button.addEventListener('click', () => selectProject(i));
+  button.addEventListener('click', event => { selectProject(i); if (event.detail > 0) showSelectedOnPhone(); });
   button.addEventListener('keydown', event => {
-    const moves = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 3, ArrowUp: -3 };
+    const columns = getComputedStyle(document.querySelector('.cartridges')).gridTemplateColumns.split(/\s+/).length;
+    const moves = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: columns, ArrowUp: -columns };
     if (event.key in moves) { event.preventDefault(); selectProject(selected + moves[event.key], true); }
     if (event.key === 'Home' || event.key === 'End') { event.preventDefault(); selectProject(event.key === 'Home' ? 0 : projects.length - 1, true); }
   });
@@ -107,10 +185,11 @@ function showScreenshot(index) {
   screenshotIndex = (index + screenshots.length) % screenshots.length;
   const shot = screenshots[screenshotIndex];
   const image = document.querySelector('#screenshot-image');
-  image.src = shot.image;
+  image.src = optimize(shot.image);
   image.alt = `${projects[selected].title} — ${shot.caption}`;
   document.querySelector('#screenshot-caption').textContent = shot.caption;
   document.querySelector('#screenshot-count').textContent = `${screenshotIndex + 1} / ${screenshots.length}`;
+  animateClass(document.querySelector('.screenshot-stage'), 'project-enter');
   document.querySelectorAll('[data-screenshot]').forEach(button => {
     button.setAttribute('aria-pressed', String(Number(button.dataset.screenshot) === screenshotIndex));
   });
@@ -123,7 +202,8 @@ function openScreenshotGallery(project) {
     button.dataset.screenshot = index;
     button.setAttribute('aria-label', `Screenshot ${index + 1}: ${shot.caption}`);
     const image = document.createElement('img');
-    image.src = shot.image;
+    image.src = optimize(shot.image, true);
+    image.decoding = 'async';
     image.alt = '';
     button.append(image);
     button.addEventListener('click', () => showScreenshot(index));
@@ -173,3 +253,32 @@ document.querySelectorAll('dialog').forEach(dialog => {
 });
 document.querySelectorAll('[data-category]').forEach(button => button.addEventListener('click', () => setCategory(button.dataset.category)));
 setCategory('featured');
+
+// Scroll reveals, animated portrait and respectful reduced-motion support.
+(() => {
+  const root=document.documentElement;
+  const items=[...document.querySelectorAll('.player-card,.category-menu,.library,.preview,.about-strip')];
+  let observer;
+  const reveal=el=>{ el.classList.remove('reveal-pending');el.classList.add('reveal-shown');observer?.unobserve(el); };
+  const configure=()=>{
+    observer?.disconnect();
+    items.forEach(el=>el.classList.remove('reveal-pending','reveal-shown'));
+    root.classList.toggle('motion',!motionPreference.matches);
+    if (motionPreference.matches || !('IntersectionObserver' in window)) return;
+    observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting)reveal(entry.target);}),{threshold:.06,rootMargin:'0px 0px -4% 0px'});
+    items.forEach(el=>{el.classList.add('reveal-pending');observer.observe(el);});
+  };
+  motionPreference.addEventListener('change',configure);
+  document.addEventListener('focusin',event=>{items.forEach(el=>{if(el.contains(event.target)&&el.classList.contains('reveal-pending'))reveal(el);});});
+  const visual=document.querySelector('.player-visual');
+  visual?.addEventListener('pointermove',e=>{
+    if(motionPreference.matches||!matchMedia('(hover:hover) and (pointer:fine)').matches)return;
+    const r=visual.getBoundingClientRect();
+    visual.style.setProperty('--px',((e.clientX-r.left)/r.width-.5)*10+'px');
+    visual.style.setProperty('--py',((e.clientY-r.top)/r.height-.5)*10+'px');
+  },{passive:true});
+  visual?.addEventListener('pointerleave',()=>{
+    visual.style.setProperty('--px','0px');visual.style.setProperty('--py','0px');
+  });
+  configure();
+})();
